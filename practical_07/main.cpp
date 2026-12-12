@@ -1,31 +1,41 @@
 #include <iostream>
-#include <vector>
-#include <map>
-#include <algorithm>
-#include <string>
+
+// ---------- FUNCTION OVERLOADING: same name, different parameter lists ----------
+int add(int a, int b)             { return a + b; }
+double add(double a, double b)    { return a + b; }
+int add(int a, int b, int c)      { return a + b + c; }
+
+// ---------- OPERATOR OVERLOADING on ComplexNumber ----------
+class ComplexNumber {
+    double real, imag;
+public:
+    ComplexNumber(double r = 0, double i = 0) : real(r), imag(i) {}
+
+    ComplexNumber operator+(const ComplexNumber& o) const {
+        return ComplexNumber(real + o.real, imag + o.imag);
+    }
+    ComplexNumber operator-(const ComplexNumber& o) const {
+        return ComplexNumber(real - o.real, imag - o.imag);
+    }
+    friend std::ostream& operator<<(std::ostream& os, const ComplexNumber& c) {
+        os << c.real << (c.imag >= 0 ? " + " : " - ") << (c.imag >= 0 ? c.imag : -c.imag) << "i";
+        return os;
+    }
+};
 
 int main() {
-    std::vector<int> scores = {78, 92, 65, 88, 95, 81};
+    std::cout << "--- Function Overloading ---\n";
+    std::cout << "add(int,int)       : add(5, 7)       = " << add(5, 7) << "\n";
+    std::cout << "add(double,double) : add(2.5, 3.75)  = " << add(2.5, 3.75) << "\n";
+    std::cout << "add(int,int,int)   : add(1, 2, 3)    = " << add(1, 2, 3) << "\n";
 
-    std::sort(scores.begin(), scores.end());
-    std::cout << "Sorted Scores: ";
-    for (int s : scores) std::cout << s << " ";
-    std::cout << "\n";
-
-    auto it = std::find_if(scores.begin(), scores.end(), [](int s) { return s > 90; });
-    if (it != scores.end()) {
-        std::cout << "First score above 90: " << *it << "\n";
-    }
-
-    std::map<std::string, int> studentMarks;
-    studentMarks["Anuj"] = 92;
-    studentMarks["Pranav"] = 89;
-    studentMarks["Rohan"] = 85;
-
-    std::cout << "\n--- Student Marks Map ---\n";
-    for (const auto& entry : studentMarks) {
-        std::cout << entry.first << ": " << entry.second << "\n";
-    }
-
+    std::cout << "\n--- Operator Overloading (ComplexNumber) ---\n";
+    ComplexNumber c1(3, 4), c2(1, -2);
+    std::cout << "c1 = " << c1 << "\n";
+    std::cout << "c2 = " << c2 << "\n";
+    std::cout << "c1 + c2 = " << (c1 + c2) << "\n";
+    std::cout << "c1 - c2 = " << (c1 - c2) << "\n";
+    // Test case: adding zero must give the same number
+    std::cout << "Test: c1 + (0+0i) = " << (c1 + ComplexNumber()) << "\n";
     return 0;
 }
